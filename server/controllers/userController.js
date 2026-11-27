@@ -90,37 +90,56 @@ exports.uploadPicture = async (req, res) => {
     res.status(200).json(result.secure_url);
   } catch (error) {
     console.log(error);
-    res.status(500).json({
-      message: "Internal Server Error",
-    }, error);
+    res.status(500).json(
+      {
+        message: "Internal Server Error",
+      },
+      error,
+    );
   }
 };
 
 // Updating the user
-exports.uploadUserDetails = async(req, res) => {
-    try {
-        const {name, password, email, picture} = req.body;
-        const user = await User.findOne({email});
-        if (!user) {
-            res.status(500).json({
-                message: "Internal Server Error",
-            });
-        }
-        user.name = nameif(picture && !password){
-            user.picture = picture;
-        } else if (password && !picture) {
-            user.password = password;
-        } else {
-            user.picture = picture;
-            user.password = password;
-        }
-        const updatedUser = await user.save();
-       cookieToken(updatedUser, res);
-    } catch (error) {
-        res.status(500).json({
-            message: "Internal Server Error",    
-        }, error);
+exports.uploadUserDetails = async (req, res) => {
+  try {
+    const { name, password, email, picture } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) {
+      res.status(500).json({
+        message: "Internal Server Error",
+      });
     }
-}
+    user.name = name;
+    if (picture && !password) {
+      user.picture = picture;
+    } else if (password && !picture) {
+      user.password = password;
+    } else {
+      user.picture = picture;
+      user.password = password;
+    }
+    const updatedUser = await user.save();
+    cookieToken(updatedUser, res);
+  } catch (error) {
+    res.status(500).json(
+      {
+        message: "Internal Server Error",
+      },
+      error,
+    );
+  }
+};
 
 // logout
+exports.logout = async (req, res) => {
+  res.cookie("token", null, {
+    expires: new Date(Date.now()),
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
+  res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+};
